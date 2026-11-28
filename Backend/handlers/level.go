@@ -2,14 +2,15 @@ package handlers
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"html/template"
-	"io"
 	"log"
 	"net/http"
-	"os"
 
+	pgx "github.com/jackc/pgx/v5"
 	"github.com/sceptix-club/atlus/Backend/globals"
+	"github.com/sceptix-club/atlus/Backend/store"
 	"github.com/yuin/goldmark"
 )
 
@@ -45,24 +46,47 @@ func LevelHandler(tpl *template.Template) http.HandlerFunc {
 		}
 
 		newSlug := fmt.Sprintf("level%d", level)
-		filePath := "./puzzles/" + newSlug + "/" + newSlug + ".md"
-		file, err := os.Open(filePath)
+		version, err := store.CurrentPuzzleVersion(ctx, level)
 		if err != nil {
 			globals.RenderInfoPage(tpl, w, true, map[string]any{
 				"Unexpected": true,
 			})
-			log.Printf("failed to open puzzle file %s: %v", filePath, err)
+			log.Printf("failed to load puzzle version %s: %v", newSlug, err)
 			return
 		}
-		defer file.Close()
 
-		b, err := io.ReadAll(file)
-		if err != nil {
-			log.Panic("can't read the file")
+		assignment, err := store.AssignmentForLevel(ctx, sdata.GithubID, level)
+		if errors.Is(err, pgx.ErrNoRows) {
+			renderPendingLevel(tpl, w, newSlug)
+			return
 		}
+		if err != nil {
+			globals.RenderInfoPage(tpl, w, true, map[string]any{
+				"Unexpected": true,
+			})
+			log.Printf("failed to load assignment %s: %v", newSlug, err)
+			return
+		}
+
+		switch assignment.Status {
+		case "pending", "processing":
+			renderPendingLevel(tpl, w, newSlug)
+			return
+		case "failed":
+			globals.RenderInfoPage(tpl, w, true, map[string]any{
+				"Unexpected": true,
+			})
+			log.Printf("assignment %d failed", assignment.ID)
+			return
+		}
+
 		var buf bytes.Buffer
-		if err := goldmark.Convert(b, &buf); err != nil {
-			log.Panic("Cannot read markdown")
+		if err := goldmark.Convert([]byte(version.QuestionMD), &buf); err != nil {
+			log.Printf("Cannot read markdown: %v", err)
+			globals.RenderInfoPage(tpl, w, true, map[string]any{
+				"Unexpected": true,
+			})
+			return
 		}
 
 		tpl.ExecuteTemplate(w, "level", map[string]any{
@@ -72,4 +96,12 @@ func LevelHandler(tpl *template.Template) http.HandlerFunc {
 			"Puzzle":   template.HTML(buf.String()),
 		})
 	}
+}
+
+func renderPendingLevel(tpl *template.Template, w http.ResponseWriter, slug string) {
+	tpl.ExecuteTemplate(w, "level", map[string]any{
+		"Pending":  true,
+		"LoggedIn": true,
+		"Slug":     slug,
+	})
 }

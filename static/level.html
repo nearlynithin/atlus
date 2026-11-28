@@ -3,6 +3,15 @@
 {{end}}
 
 {{define "levelContent"}}
+{{if .Pending}}
+<div hx-get="/puzzles/{{.Slug}}"
+     hx-trigger="every 1s"
+     hx-target="#levelContent"
+     hx-select="#levelContent"
+     hx-swap="outerHTML">
+    <p>Preparing your challenge...</p>
+</div>
+{{end}}
 {{if .Level}}
 <p>{{.Puzzle}}</p>
 {{if .Slug}}

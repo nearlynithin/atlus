@@ -2,16 +2,16 @@ package handlers
 
 import (
 	"context"
-	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
-	"os"
 	"strings"
 
 	pgx "github.com/jackc/pgx/v5"
 	"github.com/sceptix-club/atlus/Backend/globals"
+	"github.com/sceptix-club/atlus/Backend/store"
 )
 
 func SubmitAnswerHandler(tpl *template.Template) http.HandlerFunc {
@@ -56,17 +56,22 @@ func SubmitAnswerHandler(tpl *template.Template) http.HandlerFunc {
 			return
 		}
 
-		answerFile := fmt.Sprintf("./puzzles/%s/problem_set/%d.json", newSlug, sdata.InputID)
-		b, err := os.ReadFile(answerFile)
+		assignment, err := store.AssignmentForLevel(ctx, sdata.GithubID, level)
+		if errors.Is(err, pgx.ErrNoRows) {
+			http.Redirect(w, r, fmt.Sprintf("/puzzles/%s", newSlug), http.StatusSeeOther)
+			return
+		}
 		if err != nil {
 			globals.RenderInfoPage(tpl, w, true, map[string]any{
 				"Unexpected": true,
 			})
-			log.Printf("Correct answer file not found! %v\n", err)
+			log.Printf("Failed to load assignment! %v\n", err)
 			return
 		}
-		var problemSet globals.ProblemSet
-		json.Unmarshal(b, &problemSet)
+		if assignment.Status != "ready" {
+			http.Redirect(w, r, fmt.Sprintf("/puzzles/%s", newSlug), http.StatusSeeOther)
+			return
+		}
 
 		submissionData.CurrentLevel = sdata.CurrentLevel
 		submissionData.GithubID = sdata.GithubID
@@ -74,7 +79,7 @@ func SubmitAnswerHandler(tpl *template.Template) http.HandlerFunc {
 		submissionData.PuzzleLevel = level
 
 		// Compare answers
-		if answer == strings.TrimSpace(problemSet.Output) {
+		if answer == strings.TrimSpace(assignment.ExpectedOutput) {
 			submissionData.Pass = true
 		} else {
 			submissionData.Pass = false

@@ -1,23 +1,21 @@
 package handlers
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 
+	pgx "github.com/jackc/pgx/v5"
 	"github.com/sceptix-club/atlus/Backend/globals"
+	"github.com/sceptix-club/atlus/Backend/store"
 )
 
 func InputHandler(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	w.Header().Set("Cache-Control", "public, max-age=3600")
+	w.Header().Set("Cache-Control", "private, no-store")
 
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -43,23 +41,28 @@ func InputHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fileName := fmt.Sprintf("./puzzles/%s/problem_set/%d.json", slug, sdata.InputID)
-	file, err := os.Open(fileName)
+	assignment, err := store.AssignmentForLevel(ctx, sdata.GithubID, level)
+	if errors.Is(err, pgx.ErrNoRows) {
+		http.Error(w, "Preparing your challenge", http.StatusConflict)
+		return
+	}
 	if err != nil {
-		log.Printf("File not found : %v\n", err)
-		http.Error(w, "Something weird happened! :( please report this to sceptix@sjec.ac.in", http.StatusForbidden)
+		log.Printf("failed to load assignment for level %d: %v", level, err)
+		http.Error(w, "Something weird happened! :( please report this to sceptix@sjec.ac.in", http.StatusInternalServerError)
 		return
 	}
 
-	defer file.Close()
-	b, err := io.ReadAll(file)
-	if err != nil {
-		log.Printf("can't read the file")
+	switch assignment.Status {
+	case "pending", "processing":
+		http.Error(w, "Preparing your challenge", http.StatusConflict)
+		return
+	case "failed":
+		http.Error(w, "Something weird happened! :( please report this to sceptix@sjec.ac.in", http.StatusInternalServerError)
 		return
 	}
-	var problemSet globals.ProblemSet
-	json.Unmarshal(b, &problemSet)
-	io.Copy(w, bytes.NewBuffer([]byte(problemSet.Input)))
+
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	fmt.Fprint(w, assignment.Input)
 }
 
 func getLevelParam(slug string) (int, error) {

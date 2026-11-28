@@ -33,7 +33,6 @@ type SessionData struct {
 	Username         string
 	Avatar           string
 	Email            string
-	InputID          int
 	CurrentLevel     int
 	Streak           int
 	NextReleaseLevel int
@@ -46,11 +45,6 @@ type SubmissionData struct {
 	CurrentLevel int
 	PuzzleLevel  int
 	Pass         bool
-}
-
-type ProblemSet struct {
-	Input  string `json:"input"`
-	Output string `json:"output"`
 }
 
 type SubmissionStatus int

@@ -40,19 +40,16 @@ func addUser(ctx context.Context, user globals.User) error {
 	}
 	defer tx.Rollback(ctx)
 
-	var inputID int
-
-	err = tx.QueryRow(ctx,
+	_, err = tx.Exec(ctx,
 		`INSERT INTO users (github_id, username, github_url, avatar, email)
 		 VALUES ($1, $2, $3, $4, $5)
 		 ON CONFLICT (github_id) DO UPDATE SET
 			username = EXCLUDED.username,
   			github_url = EXCLUDED.github_url,
   			avatar = EXCLUDED.avatar,
-  			email = EXCLUDED.email
-		 RETURNING input_id`,
+  			email = EXCLUDED.email`,
 		user.Github_id, user.Username, user.Github_url, user.Avatar_url, user.Email,
-	).Scan(&inputID)
+	)
 
 	if err != nil {
 		fmt.Printf("Error adding user: %s", err)
@@ -60,9 +57,9 @@ func addUser(ctx context.Context, user globals.User) error {
 	}
 
 	_, err = tx.Exec(ctx,
-		`INSERT INTO sessions (session_id, github_id, input_id, expires_at)
-		 VALUES ($1, $2, $3, NOW() + INTERVAL '30 day')`,
-		user.SessionToken, user.Github_id, inputID,
+		`INSERT INTO sessions (session_id, github_id, expires_at)
+		 VALUES ($1, $2, NOW() + INTERVAL '30 day')`,
+		user.SessionToken, user.Github_id,
 	)
 	if err != nil {
 		fmt.Printf("Error adding session: %s", err)
@@ -119,11 +116,11 @@ func getSessionData(ctx context.Context, sessionID string) (globals.SessionData,
 
 	go func() {
 		err := globals.DB.QueryRow(ctx, `
-		    SELECT u.github_id, u.input_id, u.current_level, u.username, u.github_url, u.avatar, u.email, u.streak, u.created_at
+		    SELECT u.github_id, u.current_level, u.username, u.github_url, u.avatar, u.email, u.streak, u.created_at
 		    FROM users u
 		    JOIN sessions s on s.github_id = u.github_id
 		    WHERE s.session_id = $1 AND s.expires_at > NOW()
-		    `, sessionID).Scan(&sdata.GithubID, &sdata.InputID, &sdata.CurrentLevel, &sdata.Username,
+		    `, sessionID).Scan(&sdata.GithubID, &sdata.CurrentLevel, &sdata.Username,
 			&sdata.GithubUrl, &sdata.Avatar, &sdata.Email, &sdata.Streak, &sdata.CreatedAt)
 		done <- err
 	}()
