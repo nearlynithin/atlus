@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"context"
-	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -30,44 +29,6 @@ func InitDB() {
 		log.Fatalf("Query test failed: %v", err)
 	}
 
-	forkPtr := flag.Bool("dev", false, "DEV MODE : to truncate all db tables, on startup")
-	flag.Parse()
-	if *forkPtr {
-		pool.Exec(ctx, "drop table users, sessions, submissions, levels;")
-		fmt.Println("dropped all tables!")
-		schema, err := os.ReadFile("schema.sql")
-		if err != nil {
-			log.Fatalf("Unable to find schema.sql, %v", err)
-		}
-
-		_, err = pool.Exec(ctx, string(schema))
-		if err != nil {
-			log.Fatalf("Unable to create tables, %v", err)
-		} else {
-			fmt.Println("Tables created successfully")
-		}
-		setupQueries, err := os.ReadFile(".setup")
-		_, err = pool.Exec(ctx, string(setupQueries))
-		if err != nil {
-			log.Fatalf("Unable to exec db setup queries, %v", err)
-		} else {
-			fmt.Println("Tables populated successfully")
-		}
-	} else {
-
-		schema, err := os.ReadFile("schema.sql")
-		if err != nil {
-			log.Fatalf("Unable to find schema.sql, %v", err)
-		}
-
-		_, err = pool.Exec(ctx, string(schema))
-		if err != nil {
-			log.Fatalf("Unable to create tables, %v", err)
-		} else {
-			fmt.Println("Tables created successfully")
-		}
-
-	}
 	log.Println("Connected via pooler to:", version)
 	globals.DB = pool
 }

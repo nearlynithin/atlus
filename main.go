@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"html/template"
 	"log"
@@ -10,6 +11,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/sceptix-club/atlus/Backend/globals"
 	"github.com/sceptix-club/atlus/Backend/handlers"
+	"github.com/sceptix-club/atlus/Backend/migrate"
 )
 
 func main() {
@@ -23,6 +25,10 @@ func main() {
 
 	handlers.InitDB()
 	defer globals.DB.Close()
+
+	if err := migrate.Run(context.Background(), globals.DB); err != nil {
+		log.Fatal("Unable to run migrations: ", err)
+	}
 
 	mux := http.NewServeMux()
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
