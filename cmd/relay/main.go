@@ -34,12 +34,38 @@ func main() {
 	}
 	defer client.Close()
 
+	outbox := &store.OutboxStore{DB: pool}
+	go runMaintenance(ctx, pool, outbox)
+
 	relay := &worker.Relay{
-		Store:     &store.OutboxStore{DB: pool},
+		Store:     outbox,
 		Publisher: client,
 		BatchSize: worker.DefaultRelayBatch,
 	}
 	if err := relay.Run(ctx, time.Second); err != nil && !errors.Is(err, context.Canceled) {
 		log.Fatal(err)
+	}
+}
+
+func runMaintenance(ctx context.Context, pool *pgxpool.Pool, outbox *store.OutboxStore) {
+	ticker := time.NewTicker(5 * time.Second)
+	defer ticker.Stop()
+
+	for {
+		if _, err := worker.RecoverExpiredLeases(ctx, pool); err != nil {
+			log.Printf("recover expired leases: %v", err)
+		}
+		if _, err := worker.ReconcileAssignments(ctx, pool); err != nil {
+			log.Printf("reconcile assignments: %v", err)
+		}
+		if _, err := outbox.RecoverPublishingOutbox(ctx, 2*time.Minute); err != nil {
+			log.Printf("recover publishing outbox: %v", err)
+		}
+
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
 	}
 }
