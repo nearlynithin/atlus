@@ -14,9 +14,8 @@ import (
 )
 
 func InitDB() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Error loading .env file:", err)
+	if err := godotenv.Load(); err != nil {
+		log.Print("No .env file found. Using process environment.")
 	}
 
 	ctx := context.Background()

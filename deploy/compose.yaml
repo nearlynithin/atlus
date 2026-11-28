@@ -1,0 +1,108 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: docker.io/library/rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${AMQP_USER}
+      RABBITMQ_DEFAULT_PASS: ${AMQP_PASSWORD}
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+  directus:
+    image: docker.io/directus/directus:latest
+    environment:
+      KEY: ${DIRECTUS_KEY}
+      SECRET: ${DIRECTUS_SECRET}
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: ${POSTGRES_DB}
+      DB_USER: directus
+      DB_PASSWORD: ${DIRECTUS_DB_PASSWORD}
+      ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD}
+      PUBLIC_URL: http://127.0.0.1:8055
+      WEBSOCKETS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8055:8055"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  app:
+    image: localhost/atlus:dev
+    build:
+      context: ..
+      dockerfile: Containerfile
+    command: ["/app/atlus"]
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      AMQP_URL: amqp://${AMQP_USER}:${AMQP_PASSWORD}@rabbitmq:5672/
+      QUEUE_NAME: atlus.generation
+      HOSTNAME: localhost
+      PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: unless-stopped
+
+  relay:
+    image: localhost/atlus:dev
+    command: ["/app/relay"]
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      AMQP_URL: amqp://${AMQP_USER}:${AMQP_PASSWORD}@rabbitmq:5672/
+      QUEUE_NAME: atlus.generation
+    depends_on:
+      - postgres
+      - rabbitmq
+      - app
+    restart: unless-stopped
+
+  worker:
+    image: localhost/atlus:dev
+    command: ["/app/worker"]
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      AMQP_URL: amqp://${AMQP_USER}:${AMQP_PASSWORD}@rabbitmq:5672/
+      QUEUE_NAME: atlus.generation
+      GAWKER_SANDBOX_BIN: /app/gawker-sandbox
+    depends_on:
+      - postgres
+      - rabbitmq
+      - app
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  rabbitmqdata:

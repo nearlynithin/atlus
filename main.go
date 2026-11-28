@@ -16,9 +16,8 @@ import (
 
 func main() {
 
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Unable to load .env")
+	if err := godotenv.Load(); err != nil {
+		log.Print("No .env file found. Using process environment.")
 	}
 	globals.Hostname = os.Getenv("HOSTNAME")
 	globals.Port = os.Getenv("PORT")
