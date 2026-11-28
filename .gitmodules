@@ -1,0 +1,3 @@
+[submodule "third_party/gawker"]
+	path = third_party/gawker
+	url = https://github.com/Peng-uinni/Gawker.git
