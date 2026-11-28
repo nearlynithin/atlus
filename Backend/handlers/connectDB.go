@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 	"github.com/sceptix-club/atlus/Backend/globals"
+	"github.com/sceptix-club/atlus/Backend/store"
 )
 
 func InitDB() {
@@ -54,6 +55,10 @@ func addUser(ctx context.Context, user globals.User) error {
 	if err != nil {
 		fmt.Printf("Error adding user: %s", err)
 		return err
+	}
+
+	if _, err := store.CreateAssignmentsForUser(ctx, tx, user.Github_id, 1); err != nil {
+		return fmt.Errorf("Error creating assignments: %v", err)
 	}
 
 	_, err = tx.Exec(ctx,
