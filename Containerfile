@@ -23,5 +23,5 @@ WORKDIR /app
 COPY --from=build /out/atlus /out/relay /out/worker /out/gawker-sandbox /app/
 COPY static /app/static
 
-EXPOSE 8000
+EXPOSE 8000 8081
 CMD ["/app/atlus"]

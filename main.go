@@ -11,6 +11,7 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/sceptix-club/atlus/Backend/globals"
 	"github.com/sceptix-club/atlus/Backend/handlers"
+	"github.com/sceptix-club/atlus/Backend/health"
 	"github.com/sceptix-club/atlus/Backend/migrate"
 )
 
@@ -38,6 +39,8 @@ func main() {
 	lf := handlers.LoginFlow{Conf: conf}
 
 	mux.HandleFunc("/", handlers.RootHandler(tpl))
+	mux.HandleFunc("/healthz", health.Live)
+	mux.HandleFunc("/readyz", health.Ready(globals.DB.Ping))
 	mux.HandleFunc("/login/", lf.GithubLoginHandler)
 	mux.HandleFunc("/logout/", handlers.GithubLogoutHandler)
 	mux.HandleFunc("/github/callback/", lf.GithubCallbackHandler)

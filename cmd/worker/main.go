@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
+	"github.com/sceptix-club/atlus/Backend/health"
 	"github.com/sceptix-club/atlus/Backend/queue"
 	"github.com/sceptix-club/atlus/Backend/store"
 	"github.com/sceptix-club/atlus/Backend/worker"
@@ -33,6 +34,16 @@ func main() {
 		log.Fatal(err)
 	}
 	defer client.Close()
+
+	go health.Serve(func(ctx context.Context) error {
+		if err := pool.Ping(ctx); err != nil {
+			return err
+		}
+		if client.Conn.IsClosed() {
+			return errors.New("rabbitmq connection closed")
+		}
+		return nil
+	})
 
 	binary := os.Getenv("GAWKER_SANDBOX_BIN")
 	if binary == "" {
