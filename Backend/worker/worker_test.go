@@ -27,17 +27,17 @@ func (f *fakeStore) Claim(context.Context, int64, time.Duration) (worker.Job, er
 	return f.job, f.claimErr
 }
 
-func (f *fakeStore) Complete(context.Context, int64, worker.Result) error {
+func (f *fakeStore) Complete(context.Context, int64, int, worker.Result) error {
 	f.completed = true
 	return f.completeErr
 }
 
-func (f *fakeStore) Retry(context.Context, int64, error, time.Duration) error {
+func (f *fakeStore) Retry(context.Context, int64, int, error, time.Duration) error {
 	f.retried = true
 	return f.retryErr
 }
 
-func (f *fakeStore) Fail(context.Context, int64, error) error {
+func (f *fakeStore) Fail(context.Context, int64, int, error) error {
 	f.failed = true
 	return f.failErr
 }

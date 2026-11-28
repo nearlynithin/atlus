@@ -47,11 +47,11 @@ func TestWorkerClaimAndComplete(t *testing.T) {
 		t.Fatalf("second claim error = %v, want ErrLeaseHeld", err)
 	}
 
-	if err := s.Complete(ctx, id, worker.Result{Input: "in", Output: "out"}); err != nil {
+	if err := s.Complete(ctx, id, 1, worker.Result{Input: "in", Output: "out"}); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := s.Complete(ctx, id, worker.Result{Input: "in", Output: "out"}); !errors.Is(err, worker.ErrAlreadyReady) {
+	if err := s.Complete(ctx, id, 1, worker.Result{Input: "in", Output: "out"}); !errors.Is(err, worker.ErrAlreadyReady) {
 		t.Fatalf("duplicate complete error = %v, want ErrAlreadyReady", err)
 	}
 
@@ -67,7 +67,7 @@ func TestWorkerRetryCreatesPendingOutbox(t *testing.T) {
 	if _, err := s.Claim(ctx, id, time.Minute); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Retry(ctx, id, errors.New("temporary"), time.Second); err != nil {
+	if err := s.Retry(ctx, id, 1, errors.New("temporary"), time.Second); err != nil {
 		t.Fatal(err)
 	}
 
@@ -93,7 +93,7 @@ func TestWorkerFail(t *testing.T) {
 	if _, err := s.Claim(ctx, id, time.Minute); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Fail(ctx, id, errors.New("permanent")); err != nil {
+	if err := s.Fail(ctx, id, 1, errors.New("permanent")); err != nil {
 		t.Fatal(err)
 	}
 
@@ -103,6 +103,39 @@ func TestWorkerFail(t *testing.T) {
 	}
 	if status != "failed" {
 		t.Fatalf("status = %q, want failed", status)
+	}
+}
+
+func TestWorkerStaleAttemptCannotMutate(t *testing.T) {
+	s, id := seedAssignment(t)
+	ctx := context.Background()
+
+	if _, err := s.Claim(ctx, id, time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.DB.Exec(ctx, `UPDATE assignments SET lease_until = NOW() - INTERVAL '1 minute' WHERE id = $1`, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Claim(ctx, id, time.Minute); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.Fail(ctx, id, 1, errors.New("stale")); err != nil {
+		t.Fatal(err)
+	}
+	var status string
+	if err := s.DB.QueryRow(ctx, `SELECT status FROM assignments WHERE id = $1`, id).Scan(&status); err != nil {
+		t.Fatal(err)
+	}
+	if status != "processing" {
+		t.Fatalf("stale fail changed status to %q", status)
+	}
+
+	if err := s.Complete(ctx, id, 1, worker.Result{Input: "in", Output: "out"}); !errors.Is(err, worker.ErrStaleAttempt) {
+		t.Fatalf("stale complete error = %v, want ErrStaleAttempt", err)
+	}
+	if err := s.Complete(ctx, id, 2, worker.Result{Input: "in", Output: "out"}); err != nil {
+		t.Fatal(err)
 	}
 }
 

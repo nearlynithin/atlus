@@ -63,7 +63,7 @@ func (s *OutboxStore) MarkOutboxPublished(ctx context.Context, ids []int64) erro
 	_, err := s.DB.Exec(ctx, `
 		UPDATE outbox
 		SET status = 'published', published_at = NOW(), last_error = NULL
-		WHERE id = ANY($1)
+		WHERE id = ANY($1) AND status = 'publishing'
 	`, ids)
 	return err
 }

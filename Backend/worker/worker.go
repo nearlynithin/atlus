@@ -20,6 +20,7 @@ var (
 	ErrLeaseHeld          = errors.New("assignment lease is held")
 	ErrRetryScheduled     = errors.New("assignment retry scheduled")
 	ErrAssignmentNotFound = errors.New("assignment not found")
+	ErrStaleAttempt       = errors.New("assignment attempt is stale")
 )
 
 type Job struct {
@@ -44,9 +45,9 @@ type Runner interface {
 
 type AssignmentStore interface {
 	Claim(ctx context.Context, assignmentID int64, lease time.Duration) (Job, error)
-	Complete(ctx context.Context, assignmentID int64, result Result) error
-	Retry(ctx context.Context, assignmentID int64, cause error, delay time.Duration) error
-	Fail(ctx context.Context, assignmentID int64, cause error) error
+	Complete(ctx context.Context, assignmentID int64, attempt int, result Result) error
+	Retry(ctx context.Context, assignmentID int64, attempt int, cause error, delay time.Duration) error
+	Fail(ctx context.Context, assignmentID int64, attempt int, cause error) error
 }
 
 func Process(ctx context.Context, assignmentID int64, store AssignmentStore, runner Runner) error {
@@ -58,25 +59,25 @@ func Process(ctx context.Context, assignmentID int64, store AssignmentStore, run
 	result, err := runner.Run(ctx, job)
 	if err != nil {
 		if job.Attempts >= MaxAttempts {
-			if failErr := store.Fail(ctx, assignmentID, err); failErr != nil {
+			if failErr := store.Fail(ctx, assignmentID, job.Attempts, err); failErr != nil {
 				return failErr
 			}
 			return nil
 		}
-		if retryErr := store.Retry(ctx, assignmentID, err, retryDelay(job.Attempts)); retryErr != nil {
+		if retryErr := store.Retry(ctx, assignmentID, job.Attempts, err, retryDelay(job.Attempts)); retryErr != nil {
 			return retryErr
 		}
 		return ErrRetryScheduled
 	}
 
 	if strings.TrimSpace(result.Input) == "" || strings.TrimSpace(result.Output) == "" {
-		if failErr := store.Fail(ctx, assignmentID, errors.New("generator returned empty input or output")); failErr != nil {
+		if failErr := store.Fail(ctx, assignmentID, job.Attempts, errors.New("generator returned empty input or output")); failErr != nil {
 			return failErr
 		}
 		return nil
 	}
 
-	if err := store.Complete(ctx, assignmentID, result); err != nil {
+	if err := store.Complete(ctx, assignmentID, job.Attempts, result); err != nil {
 		if errors.Is(err, ErrAlreadyReady) {
 			return nil
 		}

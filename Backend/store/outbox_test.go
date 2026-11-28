@@ -77,6 +77,29 @@ func TestOutboxClaimOrderAndMark(t *testing.T) {
 	}
 }
 
+func TestMarkOutboxPublishedDoesNotOverwritePendingRetry(t *testing.T) {
+	s, high, _ := seedOutbox(t)
+	ctx := context.Background()
+
+	if _, err := s.ClaimOutbox(ctx, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.RescheduleOutbox(ctx, high, context.DeadlineExceeded, time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.MarkOutboxPublished(ctx, []int64{high}); err != nil {
+		t.Fatal(err)
+	}
+
+	var status string
+	if err := s.DB.QueryRow(ctx, `SELECT status FROM outbox WHERE id = $1`, high).Scan(&status); err != nil {
+		t.Fatal(err)
+	}
+	if status != "pending" {
+		t.Fatalf("status = %q, want pending", status)
+	}
+}
+
 func TestOutboxRescheduleAndRecover(t *testing.T) {
 	s, high, _ := seedOutbox(t)
 	ctx := context.Background()

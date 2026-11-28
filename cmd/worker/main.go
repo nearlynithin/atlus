@@ -52,7 +52,7 @@ func main() {
 			return
 		case msg, ok := <-deliveries:
 			if !ok {
-				return
+				log.Fatal("rabbitmq delivery channel closed")
 			}
 			handle(ctx, msg.Body, assignments, runner, msg.Ack, msg.Nack)
 		}
@@ -82,7 +82,8 @@ func handle(
 		errors.Is(err, worker.ErrAlreadyReady),
 		errors.Is(err, worker.ErrLeaseHeld),
 		errors.Is(err, worker.ErrRetryScheduled),
-		errors.Is(err, worker.ErrAssignmentNotFound):
+		errors.Is(err, worker.ErrAssignmentNotFound),
+		errors.Is(err, worker.ErrStaleAttempt):
 		_ = ack(false)
 	default:
 		log.Printf("assignment %d failed, requeueing: %v", message.AssignmentID, err)

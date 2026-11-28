@@ -85,7 +85,17 @@ func TestAssignedPuzzleVersionIsImmutable(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := pool.Exec(ctx, `UPDATE puzzle_versions SET source_code = 'print(2)' WHERE id = 1`); err == nil {
-		t.Fatal("expected assigned puzzle version update to fail")
+	updates := []string{
+		`UPDATE puzzle_versions SET level_id = 2 WHERE id = 1`,
+		`UPDATE puzzle_versions SET version = 2 WHERE id = 1`,
+		`UPDATE puzzle_versions SET source_code = 'print(2)' WHERE id = 1`,
+		`UPDATE puzzle_versions SET question_md = '# Changed' WHERE id = 1`,
+		`UPDATE puzzle_versions SET language = 'cpp' WHERE id = 1`,
+		`UPDATE puzzle_versions SET config = '{"changed":true}' WHERE id = 1`,
+	}
+	for _, statement := range updates {
+		if _, err := pool.Exec(ctx, statement); err == nil {
+			t.Fatalf("expected assigned puzzle version update to fail: %s", statement)
+		}
 	}
 }

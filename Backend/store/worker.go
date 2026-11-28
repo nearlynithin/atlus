@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	pgx "github.com/jackc/pgx/v5"
@@ -67,7 +66,7 @@ func (s *WorkerStore) Claim(ctx context.Context, assignmentID int64, lease time.
 	return job, nil
 }
 
-func (s *WorkerStore) Complete(ctx context.Context, assignmentID int64, result worker.Result) error {
+func (s *WorkerStore) Complete(ctx context.Context, assignmentID int64, attempt int, result worker.Result) error {
 	tag, err := s.DB.Exec(ctx, `
 		UPDATE assignments
 		SET status = 'ready',
@@ -76,8 +75,8 @@ func (s *WorkerStore) Complete(ctx context.Context, assignmentID int64, result w
 		    ready_at = NOW(),
 		    lease_until = NULL,
 		    last_error = NULL
-		WHERE id = $1 AND status = 'processing'
-	`, assignmentID, result.Input, result.Output)
+		WHERE id = $1 AND attempts = $4 AND status = 'processing'
+	`, assignmentID, result.Input, result.Output, attempt)
 	if err != nil {
 		return err
 	}
@@ -92,10 +91,10 @@ func (s *WorkerStore) Complete(ctx context.Context, assignmentID int64, result w
 	if status == "ready" {
 		return worker.ErrAlreadyReady
 	}
-	return fmt.Errorf("assignment %d is %s, not processing", assignmentID, status)
+	return worker.ErrStaleAttempt
 }
 
-func (s *WorkerStore) Retry(ctx context.Context, assignmentID int64, cause error, delay time.Duration) error {
+func (s *WorkerStore) Retry(ctx context.Context, assignmentID int64, attempt int, cause error, delay time.Duration) error {
 	tx, err := s.DB.Begin(ctx)
 	if err != nil {
 		return err
@@ -105,8 +104,8 @@ func (s *WorkerStore) Retry(ctx context.Context, assignmentID int64, cause error
 	tag, err := tx.Exec(ctx, `
 		UPDATE assignments
 		SET status = 'pending', lease_until = NULL, last_error = $2
-		WHERE id = $1 AND status = 'processing'
-	`, assignmentID, cause.Error())
+		WHERE id = $1 AND attempts = $3 AND status = 'processing'
+	`, assignmentID, cause.Error(), attempt)
 	if err != nil {
 		return err
 	}
@@ -118,7 +117,7 @@ func (s *WorkerStore) Retry(ctx context.Context, assignmentID int64, cause error
 		if status == "ready" {
 			return worker.ErrAlreadyReady
 		}
-		return fmt.Errorf("assignment %d is %s, not processing", assignmentID, status)
+		return worker.ErrStaleAttempt
 	}
 
 	if _, err := tx.Exec(ctx, `
@@ -137,11 +136,11 @@ func (s *WorkerStore) Retry(ctx context.Context, assignmentID int64, cause error
 	return tx.Commit(ctx)
 }
 
-func (s *WorkerStore) Fail(ctx context.Context, assignmentID int64, cause error) error {
+func (s *WorkerStore) Fail(ctx context.Context, assignmentID int64, attempt int, cause error) error {
 	_, err := s.DB.Exec(ctx, `
 		UPDATE assignments
 		SET status = 'failed', lease_until = NULL, last_error = $2
-		WHERE id = $1
-	`, assignmentID, cause.Error())
+		WHERE id = $1 AND attempts = $3 AND status = 'processing'
+	`, assignmentID, cause.Error(), attempt)
 	return err
 }

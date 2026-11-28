@@ -35,7 +35,33 @@ func ReconcileAssignments(ctx context.Context, pool *pgxpool.Pool) (int64, error
 	for rows.Next() {
 		created++
 	}
-	return created, rows.Err()
+	if err := rows.Err(); err != nil {
+		return created, err
+	}
+
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO outbox (assignment_id, priority, status, available_at)
+		SELECT a.id,
+		       CASE WHEN pv.level_id = u.current_level THEN 9 ELSE 1 END,
+		       'pending',
+		       NOW()
+		FROM assignments a
+		JOIN users u ON u.github_id = a.github_id
+		JOIN puzzle_versions pv ON pv.id = a.puzzle_version_id
+		WHERE a.status = 'pending'
+		  AND NOT EXISTS (
+			SELECT 1 FROM outbox o
+			WHERE o.assignment_id = a.id AND o.status IN ('pending', 'publishing')
+		  )
+		ON CONFLICT (assignment_id) DO UPDATE SET
+			status = 'pending',
+			available_at = NOW(),
+			claimed_at = NULL,
+			published_at = NULL
+	`); err != nil {
+		return created, err
+	}
+	return created, nil
 }
 
 func RecoverExpiredLeases(ctx context.Context, pool *pgxpool.Pool) (int64, error) {

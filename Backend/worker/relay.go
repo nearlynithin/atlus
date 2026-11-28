@@ -58,10 +58,14 @@ func (r *Relay) Once(ctx context.Context) (int, error) {
 	}
 
 	published := 0
+	var firstErr error
 	for _, item := range items {
 		if err := r.Publisher.Publish(ctx, item.AssignmentID, item.Priority); err != nil {
 			if reschedErr := r.Store.RescheduleOutbox(ctx, item.ID, err, retryDelay(item.Attempts+1)); reschedErr != nil {
 				return published, reschedErr
+			}
+			if firstErr == nil {
+				firstErr = err
 			}
 			continue
 		}
@@ -70,5 +74,5 @@ func (r *Relay) Once(ctx context.Context) (int, error) {
 		}
 		published++
 	}
-	return published, nil
+	return published, firstErr
 }

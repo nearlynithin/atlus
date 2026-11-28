@@ -53,6 +53,92 @@ func TestReconcileAssignments(t *testing.T) {
 	}
 }
 
+func TestReconcileReenqueuesPendingAssignmentWithPublishedOutbox(t *testing.T) {
+	pool := testutil.Pool(t)
+	ctx := context.Background()
+
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO users (github_id, username) VALUES (62, 'existing');
+		INSERT INTO puzzle_versions (level_id, version, question_md, language, source_code, published_at)
+		VALUES (1, 1, '# One', 'python', 'print(1)', NOW());
+	`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := worker.ReconcileAssignments(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE outbox SET status = 'published' WHERE assignment_id = (SELECT id FROM assignments WHERE github_id = 62)`); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := worker.ReconcileAssignments(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+
+	var status string
+	if err := pool.QueryRow(ctx, `SELECT o.status FROM outbox o JOIN assignments a ON a.id = o.assignment_id WHERE a.github_id = 62`).Scan(&status); err != nil {
+		t.Fatal(err)
+	}
+	if status != "pending" {
+		t.Fatalf("outbox status = %q, want pending", status)
+	}
+}
+
+func TestReconcileSecondVersionPreservesExistingAssignment(t *testing.T) {
+	pool := testutil.Pool(t)
+	ctx := context.Background()
+
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO users (github_id, username) VALUES (63, 'existing');
+		INSERT INTO puzzle_versions (level_id, version, question_md, language, source_code, published_at)
+		VALUES (1, 1, '# V1', 'python', 'print(1)', NOW());
+	`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := worker.ReconcileAssignments(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `
+		UPDATE assignments SET status = 'ready', input = 'v1-input', expected_output = 'v1-answer'
+		WHERE github_id = 63;
+		UPDATE puzzle_versions SET published_at = NULL WHERE level_id = 1 AND version = 1;
+		INSERT INTO puzzle_versions (level_id, version, question_md, language, source_code, published_at)
+		VALUES (1, 2, '# V2', 'python', 'print(2)', NOW());
+	`); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := worker.ReconcileAssignments(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+
+	var input, output, status string
+	if err := pool.QueryRow(ctx, `
+		SELECT a.input, a.expected_output, a.status
+		FROM assignments a
+		JOIN puzzle_versions pv ON pv.id = a.puzzle_version_id
+		WHERE a.github_id = 63 AND pv.version = 1
+	`).Scan(&input, &output, &status); err != nil {
+		t.Fatal(err)
+	}
+	if input != "v1-input" || output != "v1-answer" || status != "ready" {
+		t.Fatalf("v1 assignment changed: input=%q output=%q status=%q", input, output, status)
+	}
+
+	var v2Status string
+	if err := pool.QueryRow(ctx, `
+		SELECT a.status
+		FROM assignments a
+		JOIN puzzle_versions pv ON pv.id = a.puzzle_version_id
+		WHERE a.github_id = 63 AND pv.version = 2
+	`).Scan(&v2Status); err != nil {
+		t.Fatal(err)
+	}
+	if v2Status != "pending" {
+		t.Fatalf("v2 status = %q, want pending", v2Status)
+	}
+}
+
 func TestRecoverExpiredLeases(t *testing.T) {
 	pool := testutil.Pool(t)
 	ctx := context.Background()

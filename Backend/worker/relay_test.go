@@ -74,8 +74,8 @@ func TestRelayReschedulesFailedPublish(t *testing.T) {
 	relay := &worker.Relay{Store: store, Publisher: pub, BatchSize: 10}
 
 	n, err := relay.Once(context.Background())
-	if err != nil {
-		t.Fatal(err)
+	if err == nil {
+		t.Fatal("expected publish error so the relay process exits and reconnects")
 	}
 	if n != 1 {
 		t.Fatalf("published %d, want 1", n)
