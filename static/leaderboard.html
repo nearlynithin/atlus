@@ -7,27 +7,18 @@
 <div class="w-full max-w-4xl mx-auto px-2 sm:px-4">
     <header class="text-center mt-2 mb-6">
         <h1 class="font-heading text-yellowgold text-4xl sm:text-5xl">Leaderboard</h1>
-        <p class="mt-2 text-golddark text-xs uppercase tracking-[0.3em]">Hall of the quick and the steadfast</p>
+        <p class="text-lg uppercase">Hall of the elites</p>
     </header>
 
-    <div id="streak-leaderboard"
-         hx-get="/leaderboard/live/streak"
-         hx-swap="innerHTML"
-         hx-trigger="load, every 3s">
+    <div id="streak-leaderboard" hx-get="/leaderboard/live/streak" hx-swap="innerHTML" hx-trigger="load, every 10s">
         <div class="htmx-indicator">Loading...</div>
     </div>
 
-    <div id="flash-leaderboard"
-         hx-get="/leaderboard/live/flash"
-         hx-swap="innerHTML"
-         hx-trigger="load, every 5s">
+    <div id="flash-leaderboard" hx-get="/leaderboard/live/flash" hx-swap="innerHTML" hx-trigger="load, every 10s">
         <div class="htmx-indicator">Loading...</div>
     </div>
 
-    <div id="champion-leaderboard"
-         hx-get="/leaderboard/live/champion"
-         hx-swap="innerHTML"
-         hx-trigger="load, every 3s">
+    <div id="champion-leaderboard" hx-get="/leaderboard/live/champion" hx-swap="innerHTML" hx-trigger="load, every 10s">
         <div class="htmx-indicator">Loading...</div>
     </div>
 </div>

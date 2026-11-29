@@ -3,7 +3,7 @@
 {{block "profile" .}}
 {{if .Profile}}
 <div class="min-h-screen bg-bgdark text-textmain flex flex-col items-center justify-center px-4 py-8 space-y-6">
-    <img src="{{.Avatar}}" alt="Avatar" class="w-32 h-32 shadow-lg border-4 border-gold">
+    <img src="{{.Avatar}}" alt="Avatar" class="w-32 h-32 rounded-full shadow-lg border-4 border-gold">
     <h1 class="text-4xl font-heading text-yellowgold">{{.Username}}</h1>
     <div class="flex justify-center space-x-12 font-mono text-golddark">
         <div class="flex flex-col items-center">
@@ -15,12 +15,11 @@
             <span class="text-gold text-2xl font-bold">{{.Streak}}</span>
         </div>
     </div>
-    <a href="{{.GithubUrl}}" class="gh-link" target="_blank" rel="noopener noreferrer"><span class="gh-icon" aria-hidden="true"></span>{{.Username}}</a>
+    <a href="{{.GithubUrl}}" class="gh-link" target="_blank" rel="noopener noreferrer"><span class="gh-icon"
+            aria-hidden="true"></span>{{.Username}}</a>
     <p class="text-sm italic font-mono text-golddark">{{.Joined}}</p>
-    <div id="streak-leaderboard"
-         hx-get="/leaderboard/live/stats?user={{.Username}}"
-         hx-swap="innerHTML"
-         hx-trigger="load, every 3s">
+    <div id="streak-leaderboard" hx-get="/leaderboard/live/stats?user={{.Username}}" hx-swap="innerHTML"
+        hx-trigger="load, every 3s">
         <div class="htmx-indicator">Loading...</div>
     </div>
 </div>
