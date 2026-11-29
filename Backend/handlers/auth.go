@@ -10,6 +10,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/sceptix-club/atlus/Backend/globals"
@@ -35,10 +36,25 @@ func InitOAuthConfig() *oauth2.Config {
 		ClientSecret: GithubClientSecret,
 		Scopes:       []string{"user:email"},
 		Endpoint:     github.Endpoint,
-		RedirectURL:  fmt.Sprintf("http://%s:%s/github/callback/", globals.Hostname, globals.Port),
+		RedirectURL:  publicURL() + "/github/callback/",
 	}
 
 	return Conf
+}
+
+// publicURL returns the externally visible base URL, falling back to the local
+// host:port when PUBLIC_URL is not configured.
+func publicURL() string {
+	if globals.PublicURL != "" {
+		return strings.TrimRight(globals.PublicURL, "/")
+	}
+	return fmt.Sprintf("http://%s:%s", globals.Hostname, globals.Port)
+}
+
+// secureRequest reports whether the request reached us over HTTPS, including
+// behind a TLS-terminating reverse proxy.
+func secureRequest(r *http.Request) bool {
+	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 }
 
 func RootHandler(tpl *template.Template) http.HandlerFunc {
@@ -83,7 +99,7 @@ func (Lf *LoginFlow) GithubLoginHandler(w http.ResponseWriter, r *http.Request) 
 		Value:    state,
 		Path:     "/",
 		MaxAge:   int(time.Hour.Seconds()),
-		Secure:   r.TLS != nil,
+		Secure:   secureRequest(r),
 		HttpOnly: true,
 	}
 	http.SetCookie(w, c)
@@ -153,6 +169,7 @@ func (Lf *LoginFlow) GithubCallbackHandler(w http.ResponseWriter, r *http.Reques
 		Value:    githubUser.SessionToken,
 		Path:     "/",
 		MaxAge:   60 * 60 * 24 * 30, // 30 days
+		Secure:   secureRequest(r),
 		HttpOnly: true,
 	}
 	http.SetCookie(w, c)
@@ -179,6 +196,7 @@ func GithubLogoutHandler(w http.ResponseWriter, r *http.Request) {
 		Value:    "",
 		Path:     "/",
 		MaxAge:   -1,
+		Secure:   secureRequest(r),
 		HttpOnly: true,
 	}
 	http.SetCookie(w, sessionClear)

@@ -10,6 +10,7 @@ import (
 
 var Hostname string
 var Port string
+var PublicURL string
 
 type User struct {
 	Github_id    int64  `json:"id"`

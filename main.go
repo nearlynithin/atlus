@@ -22,6 +22,7 @@ func main() {
 	}
 	globals.Hostname = os.Getenv("HOSTNAME")
 	globals.Port = os.Getenv("PORT")
+	globals.PublicURL = os.Getenv("PUBLIC_URL")
 
 	handlers.InitDB()
 	defer globals.DB.Close()

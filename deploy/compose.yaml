@@ -41,7 +41,7 @@ services:
     restart: unless-stopped
 
   directus:
-    image: docker.io/directus/directus:latest
+    image: docker.io/directus/directus:12.7.0
     environment:
       KEY: ${DIRECTUS_KEY}
       SECRET: ${DIRECTUS_SECRET}
@@ -53,7 +53,7 @@ services:
       DB_PASSWORD: ${DIRECTUS_DB_PASSWORD}
       ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL}
       ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD}
-      PUBLIC_URL: http://127.0.0.1:8055
+      PUBLIC_URL: ${DIRECTUS_PUBLIC_URL:-http://127.0.0.1:8055}
       WEBSOCKETS_ENABLED: "false"
     ports:
       - "127.0.0.1:8055:8055"
