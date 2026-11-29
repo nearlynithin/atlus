@@ -60,16 +60,18 @@ plus `DIRECTUS_PUBLIC_URL=https://directus.<domain>`.
 ## 4. First start
 
 Order matters on an empty database: Directus connects as the `directus` role,
-which the one-shot `bootstrap` service creates.
+which the one-shot `bootstrap` service creates. Use `deploy/ctl.sh`, which
+exports `deploy/stack.env` before calling compose (podman-compose 1.0.6 ignores
+`--env-file` for `${VAR}` interpolation).
 
 ```bash
 podman build -t localhost/atlus:dev .
 
-podman-compose --env-file deploy/stack.env -f deploy/compose.yaml up -d postgres
+./deploy/ctl.sh up -d postgres
 # wait until postgres is healthy
-podman-compose --env-file deploy/stack.env -f deploy/compose.yaml run --rm bootstrap
+./deploy/ctl.sh run --rm bootstrap
 
-podman-compose --env-file deploy/stack.env -f deploy/compose.yaml up -d
+./deploy/ctl.sh up -d
 ```
 
 `bootstrap` runs migrations, creates the `directus` role and grants its table
@@ -145,8 +147,8 @@ Wants=network-online.target
 Type=oneshot
 RemainAfterExit=yes
 WorkingDirectory=%h/atlus
-ExecStart=/usr/bin/podman-compose --env-file deploy/stack.env -f deploy/compose.yaml up -d
-ExecStop=/usr/bin/podman-compose --env-file deploy/stack.env -f deploy/compose.yaml down
+ExecStart=%h/atlus/deploy/ctl.sh up -d
+ExecStop=%h/atlus/deploy/ctl.sh down
 TimeoutStartSec=300
 
 [Install]
