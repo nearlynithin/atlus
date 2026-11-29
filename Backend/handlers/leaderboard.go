@@ -46,8 +46,13 @@ func LeaderboardLiveHandler(tpl *template.Template) http.HandlerFunc {
 		}
 
 		data, err := handler(ctx)
-		err = tpl.ExecuteTemplate(w, "leaderboard-table", data)
 		if err != nil {
+			log.Printf("error fetching the %s leaderboard, %v", slug, err)
+			http.Error(w, "Leaderboard unavailable", http.StatusInternalServerError)
+			return
+		}
+
+		if err := tpl.ExecuteTemplate(w, "leaderboard-table", data); err != nil {
 			log.Printf("error executing the template, %v", err)
 			return
 		}
@@ -65,7 +70,7 @@ func runeHandler(slug string) (leaderboardFunc, error) {
 	case UserStats:
 		return userStatsHandler, nil
 	}
-	return nil, nil
+	return nil, fmt.Errorf("unknown leaderboard %q", slug)
 }
 
 func streakHandler(ctx context.Context) (map[string]any, error) {
@@ -82,7 +87,7 @@ func streakHandler(ctx context.Context) (map[string]any, error) {
 
 	rows, err := globals.DB.Query(ctx, `
             SELECT username, streak, github_url FROM users
-            ORDER BY streak DESC
+            ORDER BY streak DESC, username
             LIMIT 10
 	    `)
 	if err != nil {
@@ -124,10 +129,14 @@ func flashHandler(ctx context.Context) (map[string]any, error) {
 	var data []Record
 
 	rows, err := globals.DB.Query(ctx, `
-	    SELECT DISTINCT ON (level_id) level_id, username, time_taken
-	    FROM submissions
-	    WHERE passed = TRUE
-	    ORDER BY level_id, time_taken ASC
+	    SELECT level_id, username, time_taken
+	    FROM (
+	        SELECT DISTINCT ON (level_id) level_id, username, time_taken
+	        FROM submissions
+	        WHERE passed = TRUE
+	        ORDER BY level_id, time_taken ASC
+	    ) best
+	    ORDER BY time_taken ASC
 	    LIMIT 10
 	    `)
 
@@ -171,7 +180,7 @@ func championHandler(ctx context.Context) (map[string]any, error) {
 
 	rows, err := globals.DB.Query(ctx, `
 	    SELECT username, current_level, github_url FROM users
-	    ORDER BY current_level DESC
+	    ORDER BY current_level DESC, username
 	    LIMIT 10
 	    `)
 
