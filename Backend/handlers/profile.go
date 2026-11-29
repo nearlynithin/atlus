@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"fmt"
 	"html/template"
 	"net/http"
 	"time"
@@ -16,7 +15,7 @@ func ProfileHandler(tpl *template.Template) http.HandlerFunc {
 		sdata := ctx.Value("sessionData").(globals.SessionData)
 
 		created := time.Now().UTC().Sub(sdata.CreatedAt)
-		joined := fmt.Sprintf("Joined %v ago", created)
+		joined := "Joined " + FormatAgo(created) + " ago"
 
 		tpl.ExecuteTemplate(w, "base", map[string]any{
 			"LoggedIn":     true,

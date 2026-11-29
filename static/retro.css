@@ -94,3 +94,142 @@ html,
 .levelContent a:active {
   color: var(--gold-dark);
 }
+
+/* ---- Leaderboard ---- */
+.leaderboard-box {
+  margin: 1.5rem 0 2rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(255, 197, 72, 0.18);
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(255, 197, 72, 0.05), transparent 55%),
+    var(--code-bg);
+  overflow-x: auto;
+}
+
+.lb-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(255, 197, 72, 0.15);
+}
+
+.lb-title {
+  margin: 0;
+  font-family: "Caesar Dressing", cursive;
+  font-size: 1.5rem;
+  font-weight: normal;
+  color: var(--yellow-gold);
+}
+
+.lb-kicker {
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.lb-grid {
+  display: grid;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.7rem;
+  text-align: center;
+}
+
+.lb-grid-4 { grid-template-columns: 0.5fr 2.5fr 1.5fr 3fr; }
+.lb-grid-flash { grid-template-columns: 0.5fr 1.5fr 2.5fr 2fr; }
+.lb-grid-stats { grid-template-columns: 1fr 1fr 1fr; }
+
+.lb-head {
+  padding-top: 0;
+  padding-bottom: 0.35rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  opacity: 0.75;
+}
+
+.lb-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.lb-row {
+  border-radius: 0.5rem;
+  background: rgba(255, 233, 186, 0.03);
+  transition: background 150ms ease;
+}
+
+.lb-row:hover { background: rgba(255, 233, 186, 0.09); }
+
+.lb-first { background: rgba(255, 197, 72, 0.16); }
+.lb-second { background: rgba(255, 197, 72, 0.11); }
+.lb-third { background: rgba(255, 197, 72, 0.07); }
+
+.lb-first:hover { background: rgba(255, 197, 72, 0.2); }
+.lb-second:hover { background: rgba(255, 197, 72, 0.15); }
+.lb-third:hover { background: rgba(255, 197, 72, 0.11); }
+
+.lb-rank {
+  font-weight: 700;
+  color: var(--gold-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-first .lb-rank,
+.lb-second .lb-rank,
+.lb-third .lb-rank { color: var(--yellow-gold); }
+
+.lb-left { text-align: left; }
+
+.lb-pill {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 0.35rem;
+  background: rgba(255, 197, 72, 0.14);
+  color: var(--yellow-gold);
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-time {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid rgba(255, 197, 72, 0.25);
+  border-radius: 0.35rem;
+  background: rgba(255, 197, 72, 0.08);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lb-link {
+  color: var(--gold-dark);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.lb-link:hover {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+.lb-empty {
+  margin: 0;
+  padding: 1.5rem 0.75rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--gold-dark);
+  opacity: 0.7;
+}

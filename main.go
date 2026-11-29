@@ -33,7 +33,8 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	tpl := template.Must(template.New("").Funcs(template.FuncMap{
-		"add": func(a int, b int) int { return a + b },
+		"add":            func(a int, b int) int { return a + b },
+		"formatDuration": handlers.FormatDuration,
 	}).ParseGlob("static/*.html"))
 	conf := handlers.InitOAuthConfig()
 	lf := handlers.LoginFlow{Conf: conf}

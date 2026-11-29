@@ -129,7 +129,7 @@ func flashHandler(ctx context.Context) (map[string]any, error) {
 	var data []Record
 
 	rows, err := globals.DB.Query(ctx, `
-	    SELECT level_id, username, time_taken
+	    SELECT level_id, username, COALESCE(time_taken, INTERVAL '0') AS time_taken
 	    FROM (
 	        SELECT DISTINCT ON (level_id) level_id, username, time_taken
 	        FROM submissions
@@ -227,7 +227,7 @@ func userStatsHandler(ctx context.Context) (map[string]any, error) {
 	var data []Record
 
 	rows, err := globals.DB.Query(ctx, `
-	    SELECT level_id, time_taken, attempts FROM submissions
+	    SELECT level_id, COALESCE(time_taken, INTERVAL '0') AS time_taken, attempts FROM submissions
 	    WHERE username = $1
 	    AND passed = TRUE
 	    ORDER BY time_taken ASC

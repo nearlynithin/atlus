@@ -1,174 +1,114 @@
 {{block "leaderboard-table" .}}
-<div class="leaderboard-box mt-10 mb-16 overflow-x-auto px-2">
-    {{if .StreakRune}}
-    <div class="mb-12">
-        <h2 class="text-yellow-300 text-xl font-bold mb-6 text-center">Streak Leaderboard</h2>
-        <div class="overflow-hidden">
-            <div class="px-6 py-2">
-                <div class="grid grid-cols-9 gap-4 text-yellow-200 font-bold text-sm uppercase tracking-wide text-center">
-                    <div class="col-span-4">Username</div>
-                    <div class="col-span-2">Streak</div>
-                    <div class="col-span-3">GitHub</div>
-                </div>
-            </div>
-            <div class="space-y-1 py-2">
-                {{range $index, $user := .StreakRune}}
-                {{$rank := add $index 1}}
-                <div class="grid grid-cols-9 gap-4 px-6 py-4 mx-2 rounded-lg transition-all duration-200
-                            {{if eq $rank 1}}bg-yellow-500/20 hover:bg-yellow-500/25
-                            {{else if eq $rank 2}}bg-yellow-500/15 hover:bg-yellow-500/20
-                            {{else if eq $rank 3}}bg-yellow-500/10 hover:bg-yellow-500/15
-                            {{else}}bg-yellow-500/5 hover:bg-yellow-500/10{{end}}">
-                    <div class="col-span-4 flex justify-center items-center text-white font-medium">
-                        {{.Username}}
-                    </div>
-                    <div class="col-span-2 flex justify-center">
-                        <span class="px-3 py-1 bg-yellow-500/20 text-yellow-300 font-bold text-sm rounded">
-                            {{.Streak}}
-                        </span>
-                    </div>
-                    <div class="col-span-3 flex justify-center">
-                        <a href="{{.GithubUrl}}" class="text-yellow-400 hover:text-yellow-300 hover:underline transition-colors text-sm font-medium truncate" target="_blank" rel="noopener noreferrer">
-                            {{.GithubUrl}}
-                        </a>
-                    </div>
-                </div>
-                {{else}}
-                <div class="px-6 py-12 text-center">
-                    <div class="text-yellow-300/60 text-lg">Loading streaks...</div>
-                </div>
-                {{end}}
+{{if .StreakRune}}
+<section class="leaderboard-box">
+    <div class="lb-heading">
+        <h2 class="lb-title">Streaks</h2>
+        <span class="lb-kicker">Most consistent</span>
+    </div>
+    <div class="lb-grid lb-grid-4 lb-head">
+        <div>Rank</div>
+        <div class="lb-left">Adventurer</div>
+        <div>Streak</div>
+        <div class="lb-left">GitHub</div>
+    </div>
+    <div class="lb-rows">
+        {{range $index, $user := .StreakRune}}
+        {{$rank := add $index 1}}
+        <div class="lb-grid lb-grid-4 lb-row{{if eq $rank 1}} lb-first{{else if eq $rank 2}} lb-second{{else if eq $rank 3}} lb-third{{end}}">
+            <div class="lb-rank">{{$rank}}</div>
+            <div class="lb-left text-white font-medium truncate">{{$user.Username}}</div>
+            <div><span class="lb-pill">{{$user.Streak}}</span></div>
+            <div class="lb-left truncate">
+                <a href="{{$user.GithubUrl}}" class="lb-link" target="_blank" rel="noopener noreferrer">{{$user.GithubUrl}}</a>
             </div>
         </div>
+        {{else}}
+        <p class="lb-empty">No streaks yet &mdash; be the first to hold one.</p>
+        {{end}}
     </div>
-    {{end}}
+</section>
+{{end}}
 
-    {{if .FlashRune}}
-    <div class="mb-12">
-        <h2 class="text-yellow-300 text-xl font-bold mb-6 text-center">Fastest Submissions</h2>
-        <div class="overflow-hidden">
-            <div class="px-6 py-2">
-                <div class="grid grid-cols-9 gap-4 text-yellow-200 font-bold text-sm uppercase tracking-wide text-center">
-                    <div class="col-span-3">Level</div>
-                    <div class="col-span-3">Username</div>
-                    <div class="col-span-3">Time</div>
-                </div>
-            </div>
-            <div class="space-y-1 py-2">
-                {{range $index, $submission := .FlashRune}}
-                {{$rank := add $index 1}}
-                <div class="grid grid-cols-9 gap-4 px-6 py-4 mx-2 rounded-lg transition-all duration-200
-                            {{if eq $rank 1}}bg-yellow-500/20 hover:bg-yellow-500/25
-                            {{else if eq $rank 2}}bg-yellow-500/15 hover:bg-yellow-500/20
-                            {{else if eq $rank 3}}bg-yellow-500/10 hover:bg-yellow-500/15
-                            {{else}}bg-yellow-500/5 hover:bg-yellow-500/10{{end}}">
-                    <div class="col-span-3 flex justify-center">
-                        <span class="px-3 py-1 bg-yellow-500/20 text-yellow-300 font-bold text-sm rounded">
-                            {{.LevelId}}
-                        </span>
-                    </div>
-                    <div class="col-span-3 flex justify-center items-center text-white font-medium">
-                        {{.Username}}
-                    </div>
-                    <div class="col-span-3 flex justify-center">
-                        <span class="px-3 py-1 bg-green-500/20 text-green-400 font-mono font-bold text-sm rounded">
-                            {{.TimeTaken}}
-                        </span>
-                    </div>
-                </div>
-                {{else}}
-                <div class="px-6 py-12 text-center">
-                    <div class="text-yellow-300/60 text-lg">Loading submissions...</div>
-                </div>
-                {{end}}
-            </div>
-        </div>
+{{if .FlashRune}}
+<section class="leaderboard-box">
+    <div class="lb-heading">
+        <h2 class="lb-title">Fastest Runs</h2>
+        <span class="lb-kicker">Best time per level</span>
     </div>
-    {{end}}
+    <div class="lb-grid lb-grid-flash lb-head">
+        <div>Rank</div>
+        <div>Level</div>
+        <div class="lb-left">Adventurer</div>
+        <div>Time</div>
+    </div>
+    <div class="lb-rows">
+        {{range $index, $submission := .FlashRune}}
+        {{$rank := add $index 1}}
+        <div class="lb-grid lb-grid-flash lb-row{{if eq $rank 1}} lb-first{{else if eq $rank 2}} lb-second{{else if eq $rank 3}} lb-third{{end}}">
+            <div class="lb-rank">{{$rank}}</div>
+            <div><span class="lb-pill">{{$submission.LevelId}}</span></div>
+            <div class="lb-left text-white font-medium truncate">{{$submission.Username}}</div>
+            <div><span class="lb-time">{{formatDuration $submission.TimeTaken}}</span></div>
+        </div>
+        {{else}}
+        <p class="lb-empty">No runs recorded yet.</p>
+        {{end}}
+    </div>
+</section>
+{{end}}
 
-    {{if .ChampionRune}}
-    <div class="mb-12">
-        <h2 class="text-yellow-300 text-xl font-bold mb-6 text-center">Champions</h2>
-        <div class="overflow-hidden">
-            <div class="px-6 py-2">
-                <div class="grid grid-cols-9 gap-4 text-yellow-200 font-bold text-sm uppercase tracking-wide text-center">
-                    <div class="col-span-4">Username</div>
-                    <div class="col-span-2">Level</div>
-                    <div class="col-span-3">GitHub</div>
-                </div>
-            </div>
-            <div class="space-y-1 py-2">
-                {{range $index, $champion := .ChampionRune}}
-                {{$rank := add $index 1}}
-                <div class="grid grid-cols-9 gap-4 px-6 py-4 mx-2 rounded-lg transition-all duration-200
-                            {{if eq $rank 1}}bg-yellow-500/20 hover:bg-yellow-500/25
-                            {{else if eq $rank 2}}bg-yellow-500/15 hover:bg-yellow-500/20
-                            {{else if eq $rank 3}}bg-yellow-500/10 hover:bg-yellow-500/15
-                            {{else}}bg-yellow-500/5 hover:bg-yellow-500/10{{end}}">
-                    <div class="col-span-4 flex justify-center items-center text-white font-medium">
-                        {{.Username}}
-                    </div>
-                    <div class="col-span-2 flex justify-center">
-                        <span class="px-3 py-1 bg-yellow-500/20 text-yellow-300 font-bold text-sm rounded">
-                            {{.CurrentLevel}}
-                        </span>
-                    </div>
-                    <div class="col-span-3 flex justify-center">
-                        <a href="{{.GithubUrl}}" class="text-yellow-400 hover:text-yellow-300 hover:underline transition-colors text-sm font-medium truncate" target="_blank" rel="noopener noreferrer">
-                            {{.GithubUrl}}
-                        </a>
-                    </div>
-                </div>
-                {{else}}
-                <div class="px-6 py-12 text-center">
-                    <div class="text-yellow-300/60 text-lg">Loading champions...</div>
-                </div>
-                {{end}}
+{{if .ChampionRune}}
+<section class="leaderboard-box">
+    <div class="lb-heading">
+        <h2 class="lb-title">Champions</h2>
+        <span class="lb-kicker">Furthest progress</span>
+    </div>
+    <div class="lb-grid lb-grid-4 lb-head">
+        <div>Rank</div>
+        <div class="lb-left">Adventurer</div>
+        <div>Level</div>
+        <div class="lb-left">GitHub</div>
+    </div>
+    <div class="lb-rows">
+        {{range $index, $champion := .ChampionRune}}
+        {{$rank := add $index 1}}
+        <div class="lb-grid lb-grid-4 lb-row{{if eq $rank 1}} lb-first{{else if eq $rank 2}} lb-second{{else if eq $rank 3}} lb-third{{end}}">
+            <div class="lb-rank">{{$rank}}</div>
+            <div class="lb-left text-white font-medium truncate">{{$champion.Username}}</div>
+            <div><span class="lb-pill">{{$champion.CurrentLevel}}</span></div>
+            <div class="lb-left truncate">
+                <a href="{{$champion.GithubUrl}}" class="lb-link" target="_blank" rel="noopener noreferrer">{{$champion.GithubUrl}}</a>
             </div>
         </div>
+        {{else}}
+        <p class="lb-empty">No champions yet.</p>
+        {{end}}
     </div>
-    {{end}}
+</section>
+{{end}}
 
-    {{if .UserStats}}
-    <div class="mb-12">
-        <div class="overflow-hidden">
-            <div class="px-6 py-2">
-                <div class="grid grid-cols-9 gap-4 text-yellow-200 font-bold text-sm uppercase tracking-wide text-center">
-                    <div class="col-span-3">Level</div>
-                    <div class="col-span-3">Time</div>
-                    <div class="col-span-3">Attempts</div>
-                </div>
-            </div>
-            <div class="space-y-1 py-2">
-                {{range $index, $stat := .UserStats}}
-                {{$rank := add $index 1}}
-                <div class="grid grid-cols-9 gap-4 px-6 py-4 mx-2 rounded-lg transition-all duration-200
-                            {{if eq $rank 1}}bg-yellow-500/20 hover:bg-yellow-500/25
-                            {{else if eq $rank 2}}bg-yellow-500/15 hover:bg-yellow-500/20
-                            {{else if eq $rank 3}}bg-yellow-500/10 hover:bg-yellow-500/15
-                            {{else}}bg-yellow-500/5 hover:bg-yellow-500/10{{end}}">
-                    <div class="col-span-3 flex justify-center items-center text-white font-medium">
-                        {{.LevelId}}
-                    </div>
-                    <div class="col-span-3 flex justify-center">
-                        <span class="px-3 py-1 bg-yellow-500/20 text-yellow-300 font-mono font-bold text-sm rounded">
-                            {{.TimeTaken}}
-                        </span>
-                    </div>
-                    <div class="col-span-3 flex justify-center">
-                        <span class="px-3 py-1 bg-gray-500/20 text-gray-300 font-bold text-sm rounded">
-                            {{.Attempts}}
-                        </span>
-                    </div>
-                </div>
-                {{else}}
-                <div class="px-6 py-12 text-center">
-                    <div class="text-yellow-300/60 text-lg">No stats available</div>
-                </div>
-                {{end}}
-            </div>
-        </div>
+{{if .UserStats}}
+<section class="leaderboard-box">
+    <div class="lb-heading">
+        <h2 class="lb-title">Your Runs</h2>
+        <span class="lb-kicker">Fastest first</span>
     </div>
-    {{end}}
-</div>
+    <div class="lb-grid lb-grid-stats lb-head">
+        <div>Level</div>
+        <div>Time</div>
+        <div>Attempts</div>
+    </div>
+    <div class="lb-rows">
+        {{range $index, $stat := .UserStats}}
+        <div class="lb-grid lb-grid-stats lb-row">
+            <div><span class="lb-pill">{{$stat.LevelId}}</span></div>
+            <div><span class="lb-time">{{formatDuration $stat.TimeTaken}}</span></div>
+            <div class="text-golddark font-bold">{{$stat.Attempts}}</div>
+        </div>
+        {{else}}
+        <p class="lb-empty">No passed levels yet.</p>
+        {{end}}
+    </div>
+</section>
+{{end}}
 {{end}}

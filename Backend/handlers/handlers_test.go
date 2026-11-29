@@ -17,7 +17,8 @@ import (
 func testTemplate(t *testing.T) *template.Template {
 	t.Helper()
 	return template.Must(template.New("").Funcs(template.FuncMap{
-		"add": func(a, b int) int { return a + b },
+		"add":            func(a, b int) int { return a + b },
+		"formatDuration": handlers.FormatDuration,
 	}).ParseGlob("../../static/*.html"))
 }
 
