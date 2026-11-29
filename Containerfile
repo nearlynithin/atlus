@@ -6,6 +6,7 @@ RUN go mod download
 COPY . .
 
 RUN CGO_ENABLED=0 go build -o /out/atlus .
+RUN CGO_ENABLED=0 go build -o /out/bootstrap ./cmd/bootstrap
 RUN CGO_ENABLED=0 go build -o /out/relay ./cmd/relay
 RUN CGO_ENABLED=0 go build -o /out/worker ./cmd/worker
 
@@ -20,7 +21,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY --from=build /out/atlus /out/relay /out/worker /out/gawker-sandbox /app/
+COPY --from=build /out/atlus /out/bootstrap /out/relay /out/worker /out/gawker-sandbox /app/
 COPY static /app/static
 
 EXPOSE 8000 8081
