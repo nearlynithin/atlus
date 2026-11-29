@@ -16,7 +16,7 @@ import (
 
 const grants = `
 GRANT USAGE, CREATE ON SCHEMA public TO directus;
-GRANT SELECT ON levels TO directus;
+GRANT SELECT, INSERT, UPDATE ON levels TO directus;
 GRANT SELECT, INSERT, UPDATE, DELETE ON puzzle_versions TO directus;
 GRANT USAGE, SELECT ON SEQUENCE puzzle_versions_id_seq TO directus;
 GRANT SELECT, DELETE ON users TO directus;

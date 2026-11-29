@@ -55,6 +55,8 @@ SELECT c.collection, c.action, '*', p.id
 FROM directus_policies p
 CROSS JOIN (VALUES
   ('levels', 'read'),
+  ('levels', 'create'),
+  ('levels', 'update'),
   ('puzzle_versions', 'read'),
   ('puzzle_versions', 'create'),
   ('puzzle_versions', 'update'),
