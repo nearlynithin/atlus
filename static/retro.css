@@ -15,7 +15,8 @@ html,
 }
 
 .levelContent strong {
-  color: var(--text-main);        /* pick a different color */
+  color: var(--text-main);
+  /* pick a different color */
   font-weight: bold;
   text-shadow: 0 0 10px var(--gold-dark);
 }
@@ -64,7 +65,7 @@ html,
   background-color: var(--code-bg);
   color: var(--gold);
   padding: 0.1rem 0.2rem;
-  border-radius: 0.2rem;
+  border-radius: 0;
 }
 
 .levelContent pre {
@@ -73,7 +74,7 @@ html,
   color: var(--gold);
   padding: 0.5rem;
   line-height: 1.25;
-  border-radius: 0.4rem;
+  border-radius: 0;
   overflow-x: auto;
 }
 
@@ -100,7 +101,7 @@ html,
   margin: 1.5rem 0 2rem;
   padding: 1.25rem;
   border: 1px solid rgba(255, 197, 72, 0.18);
-  border-radius: 0.75rem;
+  border-radius: 0;
   background:
     radial-gradient(120% 120% at 50% 0%, rgba(255, 197, 72, 0.05), transparent 55%),
     var(--code-bg);
@@ -125,12 +126,18 @@ html,
   color: var(--yellow-gold);
 }
 
-.lb-kicker {
-  font-size: 0.6rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+.lb-kicker,
+.lb-head {
+  font-family: "Sometype Mono", monospace;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--gold-dark);
-  opacity: 0.7;
+  opacity: 1;
+}
+
+.lb-kicker {
+  font-size: 0.95rem;
   white-space: nowrap;
 }
 
@@ -142,18 +149,22 @@ html,
   text-align: center;
 }
 
-.lb-grid-4 { grid-template-columns: 0.5fr 2.5fr 1.5fr 3fr; }
-.lb-grid-flash { grid-template-columns: 0.5fr 1.5fr 2.5fr 2fr; }
-.lb-grid-stats { grid-template-columns: 1fr 1fr 1fr; }
+.lb-grid-4 {
+  grid-template-columns: 0.5fr 2.5fr 1.5fr 3fr;
+}
+
+.lb-grid-flash {
+  grid-template-columns: 0.5fr 1.5fr 2.5fr 2fr;
+}
+
+.lb-grid-stats {
+  grid-template-columns: 1fr 1fr 1fr;
+}
 
 .lb-head {
   padding-top: 0;
   padding-bottom: 0.35rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold-dark);
-  opacity: 0.75;
+  font-size: 0.8rem;
 }
 
 .lb-rows {
@@ -163,20 +174,37 @@ html,
 }
 
 .lb-row {
-  border-radius: 0.5rem;
   background: rgba(255, 233, 186, 0.03);
   transition: background 150ms ease;
 }
 
-.lb-row:hover { background: rgba(255, 233, 186, 0.09); }
+.lb-row:hover {
+  background: rgba(255, 233, 186, 0.09);
+}
 
-.lb-first { background: rgba(255, 197, 72, 0.16); }
-.lb-second { background: rgba(255, 197, 72, 0.11); }
-.lb-third { background: rgba(255, 197, 72, 0.07); }
+.lb-first {
+  background: rgba(255, 197, 72, 0.16);
+}
 
-.lb-first:hover { background: rgba(255, 197, 72, 0.2); }
-.lb-second:hover { background: rgba(255, 197, 72, 0.15); }
-.lb-third:hover { background: rgba(255, 197, 72, 0.11); }
+.lb-second {
+  background: rgba(255, 197, 72, 0.11);
+}
+
+.lb-third {
+  background: rgba(255, 197, 72, 0.07);
+}
+
+.lb-first:hover {
+  background: rgba(255, 197, 72, 0.2);
+}
+
+.lb-second:hover {
+  background: rgba(255, 197, 72, 0.15);
+}
+
+.lb-third:hover {
+  background: rgba(255, 197, 72, 0.11);
+}
 
 .lb-rank {
   font-weight: 700;
@@ -186,14 +214,17 @@ html,
 
 .lb-first .lb-rank,
 .lb-second .lb-rank,
-.lb-third .lb-rank { color: var(--yellow-gold); }
+.lb-third .lb-rank {
+  color: var(--yellow-gold);
+}
 
-.lb-left { text-align: left; }
+.lb-left {
+  text-align: left;
+}
 
 .lb-pill {
   display: inline-block;
   padding: 0.1rem 0.55rem;
-  border-radius: 0.35rem;
   background: rgba(255, 197, 72, 0.14);
   color: var(--yellow-gold);
   font-weight: 700;
@@ -205,7 +236,6 @@ html,
   display: inline-block;
   padding: 0.1rem 0.55rem;
   border: 1px solid rgba(255, 197, 72, 0.25);
-  border-radius: 0.35rem;
   background: rgba(255, 197, 72, 0.08);
   color: var(--gold);
   font-weight: 700;
@@ -214,15 +244,27 @@ html,
   white-space: nowrap;
 }
 
-.lb-link {
+.gh-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   color: var(--gold-dark);
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
-.lb-link:hover {
+.gh-link:hover {
   color: var(--gold);
   text-decoration: underline;
+}
+
+.gh-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/github.svg") center / contain no-repeat;
+          mask: url("https://cdn.jsdelivr.net/npm/simple-icons@13/icons/github.svg") center / contain no-repeat;
 }
 
 .lb-empty {
