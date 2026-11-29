@@ -122,7 +122,12 @@ The app derives this from `PUBLIC_URL`.
 ## 7. Directus and content
 
 - The admin account is created from `DIRECTUS_ADMIN_EMAIL` / `DIRECTUS_ADMIN_PASSWORD` on first boot of an empty database.
-- Create the `Content Manager` and `User Remover` roles/policies by hand; they are not automated by bootstrap.
+- Create the two Directus roles (Content Manager, User Remover) with the idempotent script; run it after the stack is up:
+
+```bash
+./deploy/directus-roles.sh
+```
+
 - No puzzles are seeded. Publish levels through Directus, or restore a `pg_dump` if you want existing content.
 
 If restoring a dump, do it after `bootstrap` and before writing new content:
