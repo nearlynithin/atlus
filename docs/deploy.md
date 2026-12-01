@@ -69,10 +69,12 @@ podman build -t localhost/atlus:dev .
 
 ./deploy/ctl.sh up -d postgres
 # wait until postgres is healthy
-./deploy/ctl.sh run --rm bootstrap
-
+./deploy/ctl.sh up -d bootstrap   # runs migrations/grants, then exits
 ./deploy/ctl.sh up -d
 ```
+
+`up -d bootstrap` is used instead of `run --rm bootstrap`: podman-compose 1.0.6
+crashes in `run` when it has to start dependencies (`remove_orphans`).
 
 `bootstrap` runs migrations, creates the `directus` role and grants its table
 access. It seeds no puzzles.
