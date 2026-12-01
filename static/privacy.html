@@ -1,0 +1,85 @@
+{{define "privacy"}}
+{{template "base" .}}
+{{end}}
+
+{{define "privacyContent"}}
+{{if .Privacy}}
+<article class="max-w-3xl mx-auto px-2 sm:px-4">
+  <header class="text-center mt-2 mb-8">
+    <h1 class="font-heading text-yellowgold text-4xl sm:text-5xl">Privacy Policy</h1>
+    <p class="text-sm text-golddark mt-2">Last updated: 1 December 2026</p>
+  </header>
+
+  <p class="mb-6">Welcome to Atlus, an <a href="https://adventofcode.com/" target="_blank" rel="noopener noreferrer"
+      class="text-yellowgold underline">Advent Of Code</a> like website, made with love by <a
+      href="https://www.sceptix.in/" target="_blank" rel="noopener noreferrer" class="text-yellowgold underline">The
+      Sceptix Club</a>. Have
+    fun solving progamming puzzles with your friends, use the leaderboard to compete! everyone gets a different set of
+    puzzle inputs for the same questions, released on 8:00 PM IST everyday. You are free to use any programming language
+    of your
+    choice (or not even a progamming language if you are brave enough) as we only accept the final solution. This
+    page explains what we store when you sign
+    in with GitHub. You need a GitHub account to play.</p>
+
+  <section>
+    <h2 class="font-heading text-golddark text-2xl mt-8 mb-2">What we collect</h2>
+    <ul class="list-disc pl-6 space-y-1">
+      <li><strong>GitHub sign-in data:</strong> your GitHub numeric ID, username, profile URL, avatar URL, and primary
+        verified email address.</li>
+      <li><strong>Session data:</strong> a random session key in your browser cookie. The same key works from the
+        command line
+        (for example, with <code>curl</code>), so you can play without the website &mdash; please don't hammer the
+        endpoints.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="font-heading text-golddark text-2xl mt-8 mb-2">What we never store</h2>
+    <ul class="list-disc pl-6 space-y-1">
+      <li><strong>Passwords.</strong> Sign-in goes through GitHub OAuth, so we never see or store your GitHub password.
+        The only secret we keep is the session key we generate ourselves.</li>
+      <li><strong>Payment details.</strong> The event is free.</li>
+      <li><strong>Analytics or advertising data.</strong> We set no tracking cookies and use no analytics services.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="font-heading text-golddark text-2xl mt-8 mb-2">How we use it, and who sees it</h2>
+    <p>We use your data to sign you in, assign your personal puzzles, track levels and streaks, show leaderboards,
+      prevent cheating and abuse, respond to support requests, and keep the service secure.</p>
+    <p class="mt-3">Your username, avatar, GitHub profile link, level, streak, and per-level times and attempt counts
+      appear on the leaderboard, visible to other participants and visitors. Your email is never shown publicly.
+      Authorized organizers can access the database, including email addresses, through our admin tools and backups, to
+      run the event and handle abuse.</p>
+  </section>
+
+  <section>
+    <h2 class="font-heading text-golddark text-2xl mt-8 mb-2">Who we share it with</h2>
+    <p>We do not sell your data or share it for advertising.</p>
+  </section>
+
+  <section>
+    <h2 class="font-heading text-golddark text-2xl mt-8 mb-2">How long we keep it</h2>
+    <ul class="list-disc pl-6 space-y-1">
+      <li><strong>Sessions:</strong> 30 days, or until you log out, whichever comes first.</li>
+      <li><strong>Account and gameplay data:</strong> for the event and afterwards while the site and its results remain
+        online, unless you ask us to delete it.</li>
+      <li><strong>Logs:</strong> kept briefly for debugging and security, then discarded.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="font-heading text-golddark text-2xl mt-8 mb-2">Your choices and contact</h2>
+    <p>Logging out deletes your session immediately. To request a copy, correction, or deletion of your data, email <a
+        href="mailto:sceptix@sjec.ac.in" class="text-yellowgold underline">sceptix@sjec.ac.in</a> &mdash; The Sceptix
+      Club. Deleting your account removes your profile, sessions,
+      submissions, generated puzzle pairs, and leaderboard entry.</p>
+  </section>
+
+  <section>
+    <h2 class="font-heading text-golddark text-2xl mt-8 mb-2">Changes</h2>
+    <p>If this policy changes, we will update this page and the date at the top.</p>
+  </section>
+</article>
+{{end}}
+{{end}}

@@ -52,6 +52,7 @@ func main() {
 	mux.HandleFunc("/leaderboard/", handlers.Authenticator(handlers.LeaderboardHandler(tpl)))
 	mux.HandleFunc("/leaderboard/live/{slug}", handlers.LeaderboardLiveHandler(tpl))
 	mux.HandleFunc("/profile", handlers.Authenticator(handlers.ProfileHandler(tpl)))
+	mux.HandleFunc("/privacy", handlers.PrivacyHandler(tpl))
 
 	fmt.Printf("Listening on %s:%s ...\n", globals.Hostname, globals.Port)
 	log.Panic(http.ListenAndServe(":"+globals.Port, mux))

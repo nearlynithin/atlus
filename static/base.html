@@ -43,6 +43,7 @@
             <a href="/" class="hover:text-gold transition">Atlus</a>
         </div>
         <div class="flex gap-4 text-yellowgold">
+            <a href="/privacy" class="hover:underline hover:text-gold">Privacy</a>
             {{if .LoggedIn}}
             <a href="/leaderboard" class="hover:underline hover:text-gold">Leaderboard</a>
             <a href="/profile" class="hover:underline hover:text-gold">Profile</a>
@@ -71,13 +72,15 @@
         {{end}}
 
         <div id="levelContent" class="levelContent">
-        {{block "levelContent" .}}{{end}}
+            {{block "levelContent" .}}{{end}}
         </div>
         {{block "leaderboardContent" .}}{{end}}
         {{block "profile" .}}{{end}}
         {{block "info" .}}{{end}}
+        {{block "privacyContent" .}}{{end}}
     </main>
 
 </body>
+
 </html>
 {{end}}
