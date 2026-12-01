@@ -43,6 +43,7 @@ services:
   directus:
     image: docker.io/directus/directus:12.7.0
     environment:
+      TZ: Asia/Kolkata
       KEY: ${DIRECTUS_KEY}
       SECRET: ${DIRECTUS_SECRET}
       DB_CLIENT: pg

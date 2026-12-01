@@ -66,14 +66,16 @@ publishing, create `version + 1` and publish that instead.
 
 ## Daily releases
 
-`release_time` is read live on every request, so changes apply immediately with no
-restart. Set a release per day (timestamps are UTC):
+`release_time` is a `timestamptz`, read live on every request, so changes apply
+immediately with no restart. Set a release per day at 8:30 pm IST:
 
 ```sql
 UPDATE levels
-SET release_time = TIMESTAMP '2026-12-01 00:00:00' + (level_id - 1) * INTERVAL '1 day'
+SET release_time = TIMESTAMPTZ '2026-12-01 20:30:00+05:30' + (level_id - 1) * INTERVAL '1 day'
 WHERE level_id BETWEEN 1 AND 30;
 ```
+
+Directus is configured with `TZ=Asia/Kolkata`, so it displays these as IST.
 
 Rules to keep in mind:
 
